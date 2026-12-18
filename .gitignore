@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Build artefacts
+app/.build/
+app/dist/
+tools/pdf2epub-ocr
+tools/pdf2epub-line-ocr
+*.dSYM/
+
+# Runtime data (not source)
+cache/
+input/
+output/
+
+# Local API settings / secrets
+config.json
+*.env
