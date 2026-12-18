@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "PDF2EPUBApp",
+    name: "OCRnTrans2EpubApp",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "PDF2EPUBApp",
-            path: "Sources/PDF2EPUBApp"
+            name: "OCRnTrans2EpubApp",
+            path: "Sources/OCRnTrans2EpubApp"
         )
     ],
     swiftLanguageVersions: [.v5]

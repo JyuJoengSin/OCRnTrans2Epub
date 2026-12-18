@@ -3,11 +3,11 @@ import Foundation
 
 enum AppConfig {
     static var configURL: URL {
-        if let env = ProcessInfo.processInfo.environment["PDF2EPUB_CONFIG"], !env.isEmpty {
+        if let env = ProcessInfo.processInfo.environment["OCRnTRANS2EPUB_CONFIG"], !env.isEmpty {
             return URL(fileURLWithPath: env)
         }
         return FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/PDF2EPUB/config.json")
+            .appendingPathComponent("Library/Application Support/OCRnTrans2Epub/config.json")
     }
 
     static func load() -> [String: String] {
@@ -60,7 +60,7 @@ struct SettingsView: View {
                 Button("关闭") { dismiss() }
             }
 
-            Text("密钥保存在本机 ~/Library/Application Support/PDF2EPUB/config.json（权限 0600）。留空时如果本机已配置 codewhale 的 deepseek 凭据会自动回退使用。")
+            Text("密钥保存在本机 ~/Library/Application Support/OCRnTrans2Epub/config.json（权限 0600）。留空时如果本机已配置 codewhale 的 deepseek 凭据会自动回退使用。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -10,8 +10,8 @@ __pycache__/
 # Build artefacts
 app/.build/
 app/dist/
-tools/pdf2epub-ocr
-tools/pdf2epub-line-ocr
+tools/ocrntrans2epub-ocr
+tools/ocrntrans2epub-line-ocr
 *.dSYM/
 
 # Runtime data (not source)

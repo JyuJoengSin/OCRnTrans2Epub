@@ -11,8 +11,8 @@ from statistics import median
 
 from .cache import ROOT, parse_page_spec
 
-BINARY = ROOT / "tools" / "pdf2epub-ocr"
-LINE_BINARY = ROOT / "tools" / "pdf2epub-line-ocr"
+BINARY = ROOT / "tools" / "ocrntrans2epub-ocr"
+LINE_BINARY = ROOT / "tools" / "ocrntrans2epub-line-ocr"
 
 
 def ensure_binary() -> Path:

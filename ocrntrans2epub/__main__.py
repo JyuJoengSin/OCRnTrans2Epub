@@ -39,7 +39,7 @@ def validate_epub(path: Path) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="pdf2epub", description="PDF -> bilingual EPUB")
+    ap = argparse.ArgumentParser(prog="ocrntrans2epub", description="PDF -> bilingual EPUB")
     ap.add_argument("pdf", help="input PDF path")
     ap.add_argument("--pages", help="page range, e.g. 0-2,10,20-25 (0-based)")
     ap.add_argument("--out", help="output EPUB path")

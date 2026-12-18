@@ -1,4 +1,4 @@
-# PDF2EPUB
+# OCRnTrans2Epub
 
 将 PDF 转换为双语对照 EPUB 的 macOS 工具：解析文本型 PDF 或对扫描版 PDF 做 OCR，用 DeepSeek API 翻译非中文段落，生成段落交替的 EPUB3（含目录、插图、封面与地图页）。
 
@@ -14,24 +14,24 @@
 ## 目录结构
 
 ```
-pdf2epub/              Python 引擎
-  __main__.py          命令行入口
-  pipeline.py          流水线编排与阶段缓存
-  probe.py             页面类型探测（文本型/扫描型/乱码文本层）
-  extract.py           文本型 PDF 提取（段落/脚注/图注/插图）
-  ocr.py               Vision OCR 调用与异常行重识别
-  layout.py            OCR 行框 -> 分栏 -> 段落/标题重建
-  outline.py           书签 + OCR 页眉 -> 章节树
-  plates.py            整页图版检测与渲染
-  translate.py         DeepSeek 翻译、缓存、用量统计
-  costs.py             价格表、高峰判断、费用预估
-  config.py            API 配置（默认在 ~/Library/Application Support/PDF2EPUB/config.json）
-  epub.py              EPUB3 生成
-tools/                 Swift Vision 工具源码与原型脚本
-  ocr.swift            -> pdf2epub-ocr（全页 OCR，输出 JSONL）
-  line_ocr.swift       -> pdf2epub-line-ocr（区域高分辨率重识别）
-app/                   SwiftUI 外壳（SwiftPM）
-  build_app.sh         编译并打包 dist/PDF2EPUB.app
+ocrntrans2epub/         Python 引擎
+  __main__.py           命令行入口
+  pipeline.py           流水线编排与阶段缓存
+  probe.py              页面类型探测（文本型/扫描型/乱码文本层）
+  extract.py            文本型 PDF 提取（段落/脚注/图注/插图）
+  ocr.py                Vision OCR 调用与异常行重识别
+  layout.py             OCR 行框 -> 分栏 -> 段落/标题重建
+  outline.py            书签 + OCR 页眉 -> 章节树
+  plates.py             整页图版检测与渲染
+  translate.py          DeepSeek 翻译、缓存、用量统计
+  costs.py              价格表、高峰判断、费用预估
+  config.py             API 配置（默认在 ~/Library/Application Support/OCRnTrans2Epub/config.json）
+  epub.py               EPUB3 生成
+tools/                  Swift Vision 工具源码与原型脚本
+  ocr.swift             -> ocrntrans2epub-ocr（全页 OCR，输出 JSONL）
+  line_ocr.swift        -> ocrntrans2epub-line-ocr（区域高分辨率重识别）
+app/                    SwiftUI 外壳（SwiftPM）
+  build_app.sh          编译并打包 dist/OCRnTrans2Epub.app
 cache/  input/  output/   运行期数据（已 .gitignore）
 ```
 
@@ -45,20 +45,20 @@ cache/  input/  output/   运行期数据（已 .gitignore）
 ## 安装
 
 ```bash
-cd PDF2EPUB
+cd OCRnTrans2Epub
 
 # 1) Python 虚拟环境与依赖
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python pypdfium2 pillow
 
 # 2) 编译 Swift OCR 工具（首次运行 OCR 时也会自动编译）
-swiftc -O tools/ocr.swift -o tools/pdf2epub-ocr
-swiftc -O tools/line_ocr.swift -o tools/pdf2epub-line-ocr
+swiftc -O tools/ocr.swift -o tools/ocrntrans2epub-ocr
+swiftc -O tools/line_ocr.swift -o tools/ocrntrans2epub-line-ocr
 
 # 3) 配置 API Key（任选其一）
 #    a. 环境变量: export DEEPSEEK_API_KEY="sk-..."
 #    b. 在 App 的“API 设置”中填写
-#    c. 创建 ~/Library/Application Support/PDF2EPUB/config.json:
+#    c. 创建 ~/Library/Application Support/OCRnTrans2Epub/config.json:
 #       { "api_key": "sk-...", "base_url": "https://api.deepseek.com", "model": "deepseek-chat" }
 #    d. 回退使用本机 codewhale 已配置的 deepseek 凭据
 ```
@@ -69,19 +69,19 @@ swiftc -O tools/line_ocr.swift -o tools/pdf2epub-line-ocr
 
 ```bash
 # 全本转换（自动翻译）
-.venv/bin/python -m pdf2epub input/book.pdf
+.venv/bin/python -m ocrntrans2epub input/book.pdf
 
 # 指定页码、输出、标题
-.venv/bin/python -m pdf2epub input/book.pdf --pages 0-2,10 --out output/book.epub --title "Book"
+.venv/bin/python -m ocrntrans2epub input/book.pdf --pages 0-2,10 --out output/book.epub --title "Book"
 
 # 只做解析与 OCR，不翻译
-.venv/bin/python -m pdf2epub input/book.pdf --no-translate
+.venv/bin/python -m ocrntrans2epub input/book.pdf --no-translate
 
 # 只预估翻译费用（不调用翻译）
-.venv/bin/python -m pdf2epub input/book.pdf --estimate
+.venv/bin/python -m ocrntrans2epub input/book.pdf --estimate
 
 # 忽略缓存重跑
-.venv/bin/python -m pdf2epub input/book.pdf --force
+.venv/bin/python -m ocrntrans2epub input/book.pdf --force
 ```
 
 常用参数：`--pages`（0 起始页码，如 `0-2,10,20-25`）、`--concurrency`（翻译并发，默认 4）、`--workers`（OCR 线程，默认 4）、`--langs`（OCR 语言，默认 `en-US,zh-Hans`）、`--api-key` / `--base-url` / `--model`。
@@ -90,11 +90,11 @@ swiftc -O tools/line_ocr.swift -o tools/pdf2epub-line-ocr
 
 ```bash
 cd app
-./build_app.sh            # 编译并打包 dist/PDF2EPUB.app
-open dist/PDF2EPUB.app
+./build_app.sh            # 编译并打包 dist/OCRnTrans2Epub.app
+open dist/OCRnTrans2Epub.app
 ```
 
-引擎目录自动探测（`PDF2EPUB_ROOT` 环境变量 > App 相对位置 > 当前目录）。
+引擎目录自动探测（`OCRnTRANS2EPUB_ROOT` 环境变量 > App 相对位置 > 当前目录）。
 
 ## 工作流程与缓存
 
@@ -107,7 +107,7 @@ open dist/PDF2EPUB.app
 
 ## 定价与费用
 
-内置 DeepSeek 官方定价（`pdf2epub/costs.py`，按高峰/非高峰与缓存命中分别计价）。官方调价后请更新 `PRICING_USD_PER_M`。
+内置 DeepSeek 官方定价（`ocrntrans2epub/costs.py`，按高峰/非高峰与缓存命中分别计价）。官方调价后请更新 `PRICING_USD_PER_M`。
 
 ## 已知限制
 

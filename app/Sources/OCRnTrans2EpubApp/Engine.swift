@@ -49,9 +49,9 @@ final class Engine: ObservableObject {
             return
         }
         logLines.removeAll()
-        logLines.append("$ .venv/bin/python -m pdf2epub \(cfg.pdfURL.path)")
+        logLines.append("$ .venv/bin/python -m ocrntrans2epub \(cfg.pdfURL.path)")
 
-        var args = ["-m", "pdf2epub", cfg.pdfURL.path]
+        var args = ["-m", "ocrntrans2epub", cfg.pdfURL.path]
         let pages = cfg.pages.trimmingCharacters(in: .whitespacesAndNewlines)
         if !pages.isEmpty { args += ["--pages", pages] }
         let title = cfg.title.trimmingCharacters(in: .whitespacesAndNewlines)

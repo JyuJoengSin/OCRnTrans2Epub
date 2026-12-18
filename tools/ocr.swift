@@ -4,7 +4,7 @@ import Vision
 import CoreGraphics
 import CoreImage
 
-// pdf2epub-ocr: OCR pages of a PDF with Apple Vision.
+// ocrntrans2epub-ocr: OCR pages of a PDF with Apple Vision.
 // Output: JSON Lines, one object per page, stdout (or --out).
 // Coordinates are in rendered-image pixels, origin top-left.
 
@@ -88,7 +88,7 @@ func parseArgs() -> Options {
         case "--auto-detect": o.autoDetect = (next() != "false")
         case "--no-auto-detect": o.autoDetect = false
         case "-h", "--help":
-            print("usage: pdf2epub-ocr <pdf> [--pages 0-694,10] [--scale 2.0] [--langs en-US,zh-Hans] [--workers 4] [--invert auto|yes|no] [--out file.jsonl] [--no-auto-detect]")
+            print("usage: ocrntrans2epub-ocr <pdf> [--pages 0-694,10] [--scale 2.0] [--langs en-US,zh-Hans] [--workers 4] [--invert auto|yes|no] [--out file.jsonl] [--no-auto-detect]")
             exit(0)
         default:
             if a.hasPrefix("-") { fail("unknown option \(a)") }

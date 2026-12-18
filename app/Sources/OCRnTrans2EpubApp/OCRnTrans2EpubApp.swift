@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct PDF2EPUBApp: App {
+struct OCRnTrans2EpubApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

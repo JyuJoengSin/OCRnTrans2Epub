@@ -25,20 +25,20 @@ struct ContentView: View {
     }
 
     private var engineRoot: URL {
-        if let env = ProcessInfo.processInfo.environment["PDF2EPUB_ROOT"], !env.isEmpty {
+        if let env = ProcessInfo.processInfo.environment["OCRnTRANS2EPUB_ROOT"], !env.isEmpty {
             let u = URL(fileURLWithPath: env)
             if isEngineRoot(u) { return u }
         }
         let fm = FileManager.default
         var candidates: [URL] = []
-        // Bundled layout: <project>/app/dist/PDF2EPUB.app -> project root
+        // Bundled layout: <project>/app/dist/OCRnTrans2Epub.app -> project root
         let bundle = Bundle.main.bundleURL
         if bundle.pathExtension == "app" {
             candidates.append(bundle.deletingLastPathComponent()
                 .deletingLastPathComponent()
                 .deletingLastPathComponent())
         }
-        // Walk up from the executable (e.g. app/.build/release/PDF2EPUBApp)
+        // Walk up from the executable (e.g. app/.build/release/OCRnTrans2EpubApp)
         let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
         var dir = exe.deletingLastPathComponent()
         for _ in 0..<5 {
