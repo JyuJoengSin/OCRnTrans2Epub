@@ -3,7 +3,7 @@ import Foundation
 
 enum AppConfig {
     static var configURL: URL {
-        if let env = ProcessInfo.processInfo.environment["OCRnTRANS2EPUB_CONFIG"], !env.isEmpty {
+        if let env = ProcessInfo.processInfo.environment["OCRNTRANS2EPUB_CONFIG"], !env.isEmpty {
             return URL(fileURLWithPath: env)
         }
         return FileManager.default.homeDirectoryForCurrentUser

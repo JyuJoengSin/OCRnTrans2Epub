@@ -94,7 +94,7 @@ cd app
 open dist/OCRnTrans2Epub.app
 ```
 
-引擎目录自动探测（`OCRnTRANS2EPUB_ROOT` 环境变量 > App 相对位置 > 当前目录）。
+引擎目录自动探测（`OCRNTRANS2EPUB_ROOT` 环境变量 > App 相对位置 > 当前目录）。
 
 ## 工作流程与缓存
 

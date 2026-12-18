@@ -5,7 +5,7 @@ enters their own DeepSeek API key (and optionally base URL / model) in the
 SwiftUI app or with `ocrntrans2epub --set-api-key`.
 
 Config file: ~/Library/Application Support/OCRnTrans2Epub/config.json (0600)
-Override with OCRnTRANS2EPUB_CONFIG=/path/to/config.json.
+Override with OCRNTRANS2EPUB_CONFIG=/path/to/config.json.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ API_PATH = "/chat/completions"
 
 
 def config_path() -> Path:
-    env = os.environ.get("OCRnTRANS2EPUB_CONFIG")
+    env = os.environ.get("OCRNTRANS2EPUB_CONFIG")
     if env:
         return Path(env).expanduser()
     return Path.home() / "Library" / "Application Support" / "OCRnTrans2Epub" / "config.json"

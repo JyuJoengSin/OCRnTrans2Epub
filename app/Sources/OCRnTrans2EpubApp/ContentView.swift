@@ -25,7 +25,7 @@ struct ContentView: View {
     }
 
     private var engineRoot: URL {
-        if let env = ProcessInfo.processInfo.environment["OCRnTRANS2EPUB_ROOT"], !env.isEmpty {
+        if let env = ProcessInfo.processInfo.environment["OCRNTRANS2EPUB_ROOT"], !env.isEmpty {
             let u = URL(fileURLWithPath: env)
             if isEngineRoot(u) { return u }
         }
