@@ -37,12 +37,23 @@ cache/  input/  output/   运行期数据（已 .gitignore）
 
 ## 环境要求
 
-- macOS 14+（使用 Apple Vision；在 Apple Silicon 上运行）
-- Python 3.13（通过 [uv](https://github.com/astral-sh/uv) 管理虚拟环境）
-- Xcode 命令行工具（`swiftc`）
-- DeepSeek API Key（用于翻译）
+- macOS 14+（Apple Silicon）
+- **直接下载 App**：无需安装 Python，也不需要 Xcode；只需要自己的 DeepSeek API Key
+- **从源码运行**：Python 3.13（通过 [uv](https://github.com/astral-sh/uv) 管理虚拟环境）、Xcode 命令行工具（`swiftc`）
 
-## 安装
+## 下载使用（推荐）
+
+到 [Releases](https://github.com/JyuJoengSin/OCRnTrans2Epub/releases) 下载 `OCRnTrans2Epub-<版本>-macos-arm64.zip`，解压后得到 `OCRnTrans2Epub.app`，拖进“应用程序”文件夹即可。
+
+首次打开时系统可能提示“无法验证开发者”（未公证的自签名应用）。处理方法：在“系统设置 → 隐私与安全性”里点“仍要打开”，或在终端执行：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/OCRnTrans2Epub.app
+```
+
+内置的缓存位于 `~/Library/Application Support/OCRnTrans2Epub/cache/`，默认输出到 `~/Documents/OCRnTrans2Epub/output/`。API 设置仍在 App 的“API 设置”中填写。
+
+## 从源码构建
 
 ```bash
 cd OCRnTrans2Epub
@@ -52,8 +63,8 @@ uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python pypdfium2 pillow
 
 # 2) 编译 Swift OCR 工具（首次运行 OCR 时也会自动编译）
-swiftc -O tools/ocr.swift -o tools/ocrntrans2epub-ocr
-swiftc -O tools/line_ocr.swift -o tools/ocrntrans2epub-line-ocr
+swiftc -O -target arm64-apple-macosx14.0 tools/ocr.swift -o tools/ocrntrans2epub-ocr
+swiftc -O -target arm64-apple-macosx14.0 tools/line_ocr.swift -o tools/ocrntrans2epub-line-ocr
 
 # 3) 配置 API Key（任选其一）
 #    a. 环境变量: export DEEPSEEK_API_KEY="sk-..."
@@ -90,11 +101,14 @@ swiftc -O tools/line_ocr.swift -o tools/ocrntrans2epub-line-ocr
 
 ```bash
 cd app
-./build_app.sh            # 编译并打包 dist/OCRnTrans2Epub.app
+./build_app.sh            # 开发用：打包 dist/OCRnTrans2Epub.app（依赖项目 .venv）
+./build_release.sh        # 发布用：把 Python 运行时、依赖、OCR 工具打进 App，生成 zip
 open dist/OCRnTrans2Epub.app
 ```
 
-引擎目录自动探测（`OCRNTRANS2EPUB_ROOT` 环境变量 > App 相对位置 > 当前目录）。
+`build_release.sh` 生成自包含 App（约 19 MB 压缩包）和对应 zip。发布压缩包不包含 `cache/`、`input/`、`output/`，也不含任何 API Key。
+
+引擎目录自动探测（`OCRNTRANS2EPUB_ROOT` 环境变量 > App 内 `Contents/Resources/engine` > 开发目录 > 当前目录）。
 
 ## 工作流程与缓存
 

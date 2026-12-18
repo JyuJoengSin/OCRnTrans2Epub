@@ -2,11 +2,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE_DIR = ROOT / "cache"
+
+
+def _cache_dir() -> Path:
+    override = os.environ.get("OCRNTRANS2EPUB_CACHE")
+    if override:
+        return Path(override).expanduser()
+    return ROOT / "cache"
+
+
+CACHE_DIR = _cache_dir()
 WORK_DIR = CACHE_DIR / "work"
 
 

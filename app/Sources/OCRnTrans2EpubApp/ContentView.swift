@@ -31,6 +31,10 @@ struct ContentView: View {
         }
         let fm = FileManager.default
         var candidates: [URL] = []
+        // Self-contained release app: Contents/Resources/engine
+        if let res = Bundle.main.resourceURL {
+            candidates.append(res.appendingPathComponent("engine"))
+        }
         // Bundled layout: <project>/app/dist/OCRnTrans2Epub.app -> project root
         let bundle = Bundle.main.bundleURL
         if bundle.pathExtension == "app" {
@@ -52,7 +56,7 @@ struct ContentView: View {
     }
 
     private func isEngineRoot(_ u: URL) -> Bool {
-        FileManager.default.fileExists(atPath: u.appendingPathComponent(".venv/bin/python").path)
+        EngineLayout.isEngineRoot(u)
     }
 
     var body: some View {

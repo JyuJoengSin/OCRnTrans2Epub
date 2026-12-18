@@ -15,6 +15,26 @@ struct RunConfig {
     var estimate: Bool = false
 }
 
+/// Locates the Python engine inside a development checkout or a self-contained app bundle.
+enum EngineLayout {
+    static func pythonURL(in root: URL) -> URL? {
+        let fm = FileManager.default
+        let venv = root.appendingPathComponent(".venv/bin/python")
+        if fm.isExecutableFile(atPath: venv.path) { return venv }
+        let embedded = root.appendingPathComponent("python/bin/python3.13")
+        if fm.isExecutableFile(atPath: embedded.path) { return embedded }
+        return nil
+    }
+
+    static func isEngineRoot(_ u: URL) -> Bool {
+        pythonURL(in: u) != nil
+    }
+
+    static func isEmbedded(_ root: URL) -> Bool {
+        FileManager.default.isExecutableFile(atPath: root.appendingPathComponent("python/bin/python3.13").path)
+    }
+}
+
 @MainActor
 final class Engine: ObservableObject {
     @Published var logLines: [String] = []
@@ -42,21 +62,24 @@ final class Engine: ObservableObject {
         costUSD = nil
         isEstimateRun = cfg.estimate
         let root = cfg.engineRoot
-        let python = root.appendingPathComponent(".venv/bin/python")
-        guard FileManager.default.fileExists(atPath: python.path) else {
-            logLines.append("错误: 找不到 Python 引擎 \(python.path)")
+        guard let python = EngineLayout.pythonURL(in: root) else {
+            logLines.append("错误: 找不到 Python 引擎 \(root.path)")
             status = "引擎缺失"
             return
         }
         logLines.removeAll()
-        logLines.append("$ .venv/bin/python -m ocrntrans2epub \(cfg.pdfURL.path)")
+        logLines.append("$ \(python.path) -m ocrntrans2epub \(cfg.pdfURL.path)")
 
         var args = ["-m", "ocrntrans2epub", cfg.pdfURL.path]
         let pages = cfg.pages.trimmingCharacters(in: .whitespacesAndNewlines)
         if !pages.isEmpty { args += ["--pages", pages] }
         let title = cfg.title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !title.isEmpty { args += ["--title", title] }
-        if let out = cfg.outURL { args += ["--out", out.path] }
+        if !cfg.estimate, let out = cfg.outURL ?? defaultOutputURL(cfg: cfg, root: root) {
+            args += ["--out", out.path]
+        } else if let out = cfg.outURL {
+            args += ["--out", out.path]
+        }
         if !cfg.translate { args += ["--no-translate"] }
         if cfg.force { args += ["--force"] }
         if cfg.estimate { args += ["--estimate"] }
@@ -72,6 +95,12 @@ final class Engine: ObservableObject {
         env["PATH"] = extra + ":" + (env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin")
         env["PYTHONUNBUFFERED"] = "1"
         if env["LANG"] == nil { env["LANG"] = "en_US.UTF-8" }
+        if EngineLayout.isEmbedded(root) {
+            env["PYTHONPATH"] = root.path
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+            let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            env["OCRNTRANS2EPUB_CACHE"] = appSupport.appendingPathComponent("OCRnTrans2Epub/cache").path
+        }
         p.environment = env
 
         let outPipe = Pipe()
@@ -139,6 +168,17 @@ final class Engine: ObservableObject {
     func stop() {
         process?.terminate()
         status = "正在停止…"
+    }
+
+    /// Self-contained app builds default to ~/Documents/OCRnTrans2Epub/output.
+    private func defaultOutputURL(cfg: RunConfig, root: URL) -> URL? {
+        guard EngineLayout.isEmbedded(root) else { return nil }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dir = docs.appendingPathComponent("OCRnTrans2Epub/output")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let title = cfg.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let stem = title.isEmpty ? cfg.pdfURL.deletingPathExtension().lastPathComponent : title
+        return dir.appendingPathComponent(stem + ".bilingual.epub")
     }
 
     private func consume(_ s: String, isErr: Bool) {
